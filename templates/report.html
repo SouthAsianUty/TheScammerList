@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8 text-center sm:text-left">
+        <a href="/" class="text-xs text-slate-400 hover:text-white inline-flex items-center space-x-1.5 mb-3">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Blacklist Directory</span>
+        </a>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-white flex items-center justify-center sm:justify-start space-x-2">
+            <i class="fa-solid fa-shield-virus text-red-500"></i>
+            <span>Report a Scammer & Upload Proof</span>
+        </h1>
+        <p class="text-slate-400 text-sm mt-1.5">
+            Fill out the details and upload screenshots/proof. Once approved by our team, the record will be published on this website and added to the Telegram bot blacklist.
+        </p>
+    </div>
+
+    <!-- Submission Form -->
+    <form method="POST" action="/report" enctype="multipart/form-data" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6 shadow-2xl">
+        
+        <!-- Scammer Handle / ID -->
+        <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                Scammer Identifier <span class="text-red-500">*</span>
+            </label>
+            <div class="relative">
+                <span class="absolute left-4 top-3 text-slate-400">@</span>
+                <input 
+                    type="text" 
+                    name="target" 
+                    required 
+                    placeholder="Telegram username, User ID, or Phone Number" 
+                    class="w-full pl-9 pr-4 py-2.5 bg-slate-950 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-red-500 text-sm"
+                >
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1">Example: <code>badguy123</code> or <code>1987654321</code></p>
+        </div>
+
+        <!-- Deal Item & Payment Method Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- What were you purchasing -->
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                    What were you purchasing / dealing? <span class="text-red-500">*</span>
+                </label>
+                <input 
+                    type="text" 
+                    name="deal_type" 
+                    required 
+                    placeholder="e.g. USDT, Telegram Account, Channel, Service" 
+                    class="w-full px-4 py-2.5 bg-slate-950 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-red-500 text-sm"
+                >
+            </div>
+
+            <!-- Payment Method -->
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                    Payment Method Used <span class="text-red-500">*</span>
+                </label>
+                <select 
+                    name="payment_method" 
+                    required 
+                    class="w-full px-4 py-2.5 bg-slate-950 border border-slate-700/80 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-red-500 text-sm"
+                >
+                    <option value="Binance">Binance Pay (ID / QR)</option>
+                    <option value="Crypto">Crypto (USDT / BTC / Tron Wallet)</option>
+                    <option value="UPI">UPI (GooglePay / PhonePe / Paytm)</option>
+                    <option value="Bank Transfer">Bank Transfer (IMPS / NEFT / Wire)</option>
+                    <option value="PayPal">PayPal</option>
+                    <option value="Other">Other Method</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Payment Address & Amount Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Scammer's Payment Address/ID -->
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                    Scammer's Payment Details / Address
+                </label>
+                <input 
+                    type="text" 
+                    name="payment_address" 
+                    placeholder="e.g. Binance Pay ID, Wallet Address, UPI ID, Bank A/C" 
+                    class="w-full px-4 py-2.5 bg-slate-950 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-red-500 text-sm"
+                >
+            </div>
+
+            <!-- Amount Lost -->
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                    Amount Lost <span class="text-red-500">*</span>
+                </label>
+                <input 
+                    type="text" 
+                    name="amount" 
+                    required 
+                    placeholder="e.g. $150, ₹12,000, 250 USDT" 
+                    class="w-full px-4 py-2.5 bg-slate-950 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-red-500 text-sm"
+                >
+            </div>
+        </div>
+
+        <!-- Incident Details (Tell more) -->
+        <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                Tell More About What Happened <span class="text-red-500">*</span>
+            </label>
+            <textarea 
+                name="reason" 
+                rows="4" 
+                required 
+                placeholder="Explain what deal was made, what promise was broken, how they blocked or cheated you..." 
+                class="w-full px-4 py-3 bg-slate-950 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-red-500 text-sm resize-none"
+            ></textarea>
+        </div>
+
+        <!-- Proof Upload (Screenshots) -->
+        <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                Upload Proof Screenshots <span class="text-red-500">*</span>
+            </label>
+            <div class="border-2 border-dashed border-slate-700 rounded-2xl p-6 text-center hover:border-red-500/60 transition-colors bg-slate-950/40">
+                <i class="fa-solid fa-cloud-arrow-up text-3xl text-slate-400 mb-2"></i>
+                <div class="text-sm text-slate-300 font-medium">Select screenshot files from your phone/computer</div>
+                <div class="text-xs text-slate-500 mt-1">Upload chat logs, payment receipts, block screenshots (JPG, PNG, WEBP)</div>
+                <input 
+                    type="file" 
+                    name="proof_images" 
+                    multiple 
+                    accept="image/*" 
+                    required 
+                    class="mt-4 block w-full text-xs text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-red-600 file:text-white hover:file:bg-red-500 cursor-pointer"
+                >
+            </div>
+        </div>
+
+        <!-- Video Proof Link (Optional) -->
+        <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                Video Proof Link (Optional)
+            </label>
+            <div class="relative">
+                <i class="fa-solid fa-link absolute left-4 top-3 text-slate-400 text-xs"></i>
+                <input 
+                    type="url" 
+                    name="proof_video" 
+                    placeholder="https://youtu.be/... or Google Drive / Streamable link" 
+                    class="w-full pl-9 pr-4 py-2.5 bg-slate-950 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-red-500 text-sm"
+                >
+            </div>
+        </div>
+
+        <!-- Reporter Contact (Optional) -->
+        <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                Your Contact (Optional, for admin verification)
+            </label>
+            <input 
+                type="text" 
+                name="reporter_contact" 
+                placeholder="Your Telegram @handle or email (kept private)" 
+                class="w-full px-4 py-2.5 bg-slate-950 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-red-500 text-sm"
+            >
+        </div>
+
+        <!-- Submit Button -->
+        <div class="pt-2">
+            <button 
+                type="submit" 
+                class="w-full py-3.5 bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white font-bold rounded-xl shadow-lg shadow-red-600/30 transition-all hover:shadow-red-600/50 flex items-center justify-center space-x-2 text-base"
+            >
+                <i class="fa-solid fa-shield-check"></i>
+                <span>Submit Report For Admin Review</span>
+            </button>
+            <p class="text-center text-[11px] text-slate-500 mt-2">
+                All reports are manually vetted by admins before being posted publicly to avoid fake reports.
+            </p>
+        </div>
+    </form>
+</div>
+{% endblock %}

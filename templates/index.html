@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Hero & Search Header -->
+<div class="text-center max-w-3xl mx-auto mb-10 pt-4">
+    <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-red-950/60 border border-red-800/60 text-red-400 text-xs font-semibold uppercase tracking-wider mb-4">
+        <i class="fa-solid fa-bell"></i> Live Verified Community Blacklist
+    </div>
+    <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
+        Search & Verify Before You Transact
+    </h1>
+    <p class="text-slate-400 text-sm sm:text-base mb-8">
+        Check Telegram usernames, Binance IDs, Crypto wallets, UPI IDs, bank accounts, and PayPal emails against verified fraud records.
+    </p>
+
+    <!-- Search Form -->
+    <form method="GET" action="/" class="relative max-w-2xl mx-auto">
+        <div class="relative flex items-center">
+            <i class="fa-solid fa-magnifying-glass absolute left-4 text-slate-400 text-lg"></i>
+            <input 
+                type="text" 
+                name="q" 
+                value="{{ search_query }}"
+                placeholder="Search @username, Binance ID, Crypto Wallet, UPI ID, or phone..." 
+                class="w-full pl-12 pr-28 py-4 bg-slate-900 border border-slate-700/80 rounded-2xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base shadow-xl"
+            >
+            <button type="submit" class="absolute right-2 px-5 py-2.5 bg-red-600 hover:bg-red-500 text-white rounded-xl text-sm font-semibold transition-colors">
+                Search
+            </button>
+        </div>
+
+        <!-- Filter Badges -->
+        <div class="flex flex-wrap items-center justify-center gap-2 mt-4 text-xs">
+            <span class="text-slate-500 mr-1">Filter by Payment:</span>
+            <a href="/?method=all{% if search_query %}&q={{ search_query }}{% endif %}" class="px-3 py-1 rounded-lg border {% if current_method == 'all' or not current_method %}bg-slate-700 text-white border-slate-600{% else %}bg-slate-900 text-slate-400 border-slate-800 hover:text-white{% endif %}">
+                All
+            </a>
+            <a href="/?method=Binance{% if search_query %}&q={{ search_query }}{% endif %}" class="px-3 py-1 rounded-lg border {% if current_method == 'Binance' %}bg-amber-600 text-white border-amber-500{% else %}bg-slate-900 text-slate-400 border-slate-800 hover:text-white{% endif %}">
+                <i class="fa-brands fa-bitcoin mr-1 text-amber-400"></i> Binance
+            </a>
+            <a href="/?method=Crypto{% if search_query %}&q={{ search_query }}{% endif %}" class="px-3 py-1 rounded-lg border {% if current_method == 'Crypto' %}bg-emerald-600 text-white border-emerald-500{% else %}bg-slate-900 text-slate-400 border-slate-800 hover:text-white{% endif %}">
+                <i class="fa-brands fa-ethereum mr-1 text-emerald-400"></i> Crypto (USDT/BTC)
+            </a>
+            <a href="/?method=UPI{% if search_query %}&q={{ search_query }}{% endif %}" class="px-3 py-1 rounded-lg border {% if current_method == 'UPI' %}bg-indigo-600 text-white border-indigo-500{% else %}bg-slate-900 text-slate-400 border-slate-800 hover:text-white{% endif %}">
+                <i class="fa-solid fa-mobile-screen mr-1 text-indigo-400"></i> UPI
+            </a>
+            <a href="/?method=Bank%20Transfer{% if search_query %}&q={{ search_query }}{% endif %}" class="px-3 py-1 rounded-lg border {% if current_method == 'Bank Transfer' %}bg-blue-600 text-white border-blue-500{% else %}bg-slate-900 text-slate-400 border-slate-800 hover:text-white{% endif %}">
+                <i class="fa-solid fa-building-columns mr-1 text-blue-400"></i> Bank
+            </a>
+            <a href="/?method=PayPal{% if search_query %}&q={{ search_query }}{% endif %}" class="px-3 py-1 rounded-lg border {% if current_method == 'PayPal' %}bg-sky-600 text-white border-sky-500{% else %}bg-slate-900 text-slate-400 border-slate-800 hover:text-white{% endif %}">
+                <i class="fa-brands fa-paypal mr-1 text-sky-400"></i> PayPal
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Stats Bar -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto mb-10">
+    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 flex items-center space-x-4">
+        <div class="w-12 h-12 rounded-xl bg-red-950/80 border border-red-800 flex items-center justify-center text-red-400 text-xl">
+            <i class="fa-solid fa-ban"></i>
+        </div>
+        <div>
+            <div class="text-2xl font-bold text-white">{{ total_scammers }}</div>
+            <div class="text-xs text-slate-400">Verified Blacklisted Scammers</div>
+        </div>
+    </div>
+    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 flex items-center space-x-4">
+        <div class="w-12 h-12 rounded-xl bg-amber-950/80 border border-amber-800 flex items-center justify-center text-amber-400 text-xl">
+            <i class="fa-solid fa-hand-holding-dollar"></i>
+        </div>
+        <div>
+            <div class="text-2xl font-bold text-white">{{ total_amount_lost }}</div>
+            <div class="text-xs text-slate-400">Reported Fraud Volume</div>
+        </div>
+    </div>
+    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 flex items-center space-x-4">
+        <div class="w-12 h-12 rounded-xl bg-sky-950/80 border border-sky-800 flex items-center justify-center text-sky-400 text-xl">
+            <i class="fa-brands fa-telegram"></i>
+        </div>
+        <div>
+            <div class="text-2xl font-bold text-white">Active</div>
+            <div class="text-xs text-slate-400">Telegram Bot Real-time Protection</div>
+        </div>
+    </div>
+</div>
+
+<!-- Scammers Grid / List -->
+<div class="max-w-6xl mx-auto">
+    <div class="flex items-center justify-between mb-6">
+        <h2 class="text-xl font-bold text-white flex items-center space-x-2">
+            <span>Verified Blacklist Records</span>
+            {% if search_query or (current_method and current_method != 'all') %}
+                <span class="text-xs font-normal text-slate-400">({{ scammers|length }} found)</span>
+            {% endif %}
+        </h2>
+        {% if search_query or (current_method and current_method != 'all') %}
+            <a href="/" class="text-xs text-red-400 hover:text-red-300"><i class="fa-solid fa-xmark mr-1"></i> Clear Filters</a>
+        {% endif %}
+    </div>
+
+    {% if not scammers %}
+    <div class="bg-slate-900/40 border border-slate-800 rounded-2xl p-12 text-center">
+        <i class="fa-solid fa-shield-cat text-4xl text-slate-600 mb-3"></i>
+        <h3 class="text-lg font-semibold text-slate-300">No records found</h3>
+        <p class="text-sm text-slate-500 mt-1">
+            {% if search_query %}
+                No scam record matched "{{ search_query }}". If you were scammed by this user, please submit a report!
+            {% else %}
+                The scammer database is currently clean or no records have been added yet.
+            {% endif %}
+        </p>
+        <div class="mt-6">
+            <a href="/report" class="inline-flex items-center space-x-2 px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-xl text-sm font-semibold transition-colors">
+                <i class="fa-solid fa-plus"></i>
+                <span>Submit a Scam Report</span>
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for s in scammers %}
+        <div class="bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-5 flex flex-col justify-between transition-all hover:shadow-xl hover:shadow-red-950/20 group">
+            <div>
+                <!-- Top Badge: Target & Date -->
+                <div class="flex items-start justify-between gap-2 mb-3">
+                    <div>
+                        <span class="text-xs px-2.5 py-1 rounded-full font-semibold uppercase tracking-wider
+                            {% if s.payment_method == 'Binance' %} bg-amber-950 text-amber-400 border border-amber-800
+                            {% elif s.payment_method == 'Crypto' %} bg-emerald-950 text-emerald-400 border border-emerald-800
+                            {% elif s.payment_method == 'UPI' %} bg-indigo-950 text-indigo-400 border border-indigo-800
+                            {% elif s.payment_method == 'Bank Transfer' %} bg-blue-950 text-blue-400 border border-blue-800
+                            {% elif s.payment_method == 'PayPal' %} bg-sky-950 text-sky-400 border border-sky-800
+                            {% else %} bg-slate-800 text-slate-300 border border-slate-700 {% endif %}">
+                            {{ s.payment_method }}
+                        </span>
+                    </div>
+                    <span class="text-[11px] text-slate-500">{{ s.created_at[:10] }}</span>
+                </div>
+
+                <!-- Target Identifier -->
+                <h3 class="text-lg font-bold text-white group-hover:text-red-400 transition-colors flex items-center space-x-1.5 break-all">
+                    <i class="fa-solid fa-skull-crossbones text-red-500 text-sm"></i>
+                    <span>@{{ s.identifier }}</span>
+                </h3>
+
+                <!-- Deal & Amount Info -->
+                <div class="mt-3 bg-slate-950/60 rounded-xl p-3 border border-slate-800/80 space-y-1.5 text-xs">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Deal Item:</span>
+                        <span class="font-medium text-slate-200">{{ s.deal_type }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Scammed Amount:</span>
+                        <span class="font-bold text-red-400">{{ s.amount }}</span>
+                    </div>
+                    {% if s.payment_address %}
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Payment Info:</span>
+                        <span class="font-mono text-slate-300 truncate max-w-[160px]" title="{{ s.payment_address }}">{{ s.payment_address }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Story / Reason -->
+                <p class="text-xs text-slate-400 mt-3 line-clamp-3 leading-relaxed">
+                    {{ s.reason }}
+                </p>
+            </div>
+
+            <!-- Proof Screenshots & Actions -->
+            <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between">
+                <div>
+                    {% if s.proof_images and s.proof_images|length > 0 %}
+                    <span class="text-xs text-sky-400 font-medium cursor-pointer hover:underline flex items-center space-x-1" onclick="openProofModal('{{ s.identifier }}', {{ s.proof_images|tojson|safe }})">
+                        <i class="fa-solid fa-image"></i>
+                        <span>{{ s.proof_images|length }} Proof Photo{% if s.proof_images|length > 1 %}s{% endif %}</span>
+                    </span>
+                    {% else %}
+                    <span class="text-xs text-slate-600">No images attached</span>
+                    {% endif %}
+                </div>
+
+                {% if s.proof_video %}
+                <a href="{{ s.proof_video }}" target="_blank" class="text-xs text-amber-400 hover:text-amber-300 flex items-center space-x-1">
+                    <i class="fa-solid fa-video"></i>
+                    <span>Video</span>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Modal for Viewing Proof Screenshots -->
+<div id="proofModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+        <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+            <h3 class="text-base font-bold text-white flex items-center space-x-2">
+                <i class="fa-solid fa-shield-halved text-red-500"></i>
+                <span id="modalTarget">Evidence Proofs</span>
+            </h3>
+            <button onclick="closeProofModal()" class="text-slate-400 hover:text-white text-lg px-2">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div id="modalImagesContainer" class="p-6 overflow-y-auto space-y-4 max-h-[75vh]">
+            <!-- Images will be inserted here dynamically -->
+        </div>
+    </div>
+</div>
+
+<script>
+function openProofModal(identifier, images) {
+    document.getElementById('modalTarget').textContent = "Evidence Proofs for @" + identifier;
+    const container = document.getElementById('modalImagesContainer');
+    container.innerHTML = '';
+    
+    if (!images || images.length === 0) {
+        container.innerHTML = '<p class="text-center text-slate-400">No images available.</p>';
+    } else {
+        images.forEach(img => {
+            const div = document.createElement('div');
+            div.className = "rounded-xl overflow-hidden border border-slate-800 bg-slate-950 p-2";
+            div.innerHTML = `<img src="/static/uploads/${img}" alt="Proof" class="w-full max-h-[500px] object-contain rounded-lg mx-auto">`;
+            container.appendChild(div);
+        });
+    }
+    document.getElementById('proofModal').classList.remove('hidden');
+}
+
+function closeProofModal() {
+    document.getElementById('proofModal').classList.add('hidden');
+}
+</script>
+{% endblock %}

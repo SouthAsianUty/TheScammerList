@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TheScammerList - Community Anti-Scam Defense & Blacklist{% endblock %}</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkbg: '#0f172a',
+                        cardbg: '#1e293b',
+                        cardborder: '#334155',
+                        brandred: '#ef4444',
+                        brandamber: '#f59e0b',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0b0f19;
+            color: #f1f5f9;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+    <!-- Navbar -->
+    <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="/" class="flex items-center space-x-3 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-red-600 to-amber-500 flex items-center justify-center shadow-lg shadow-red-500/20 group-hover:scale-105 transition-transform">
+                    <i class="fa-solid fa-shield-halved text-white text-xl"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-bold bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">TheScammerList</span>
+                    <span class="text-xs px-2 py-0.5 ml-1.5 rounded-full bg-red-950 text-red-400 border border-red-800 font-mono">DATABASE</span>
+                </div>
+            </a>
+
+            <nav class="flex items-center space-x-4">
+                <a href="/" class="text-slate-300 hover:text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors">
+                    <i class="fa-solid fa-list-ul mr-1.5 text-slate-400"></i> Blacklist
+                </a>
+                <a href="/report" class="bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-lg shadow-red-600/30 flex items-center space-x-2 transition-all hover:shadow-red-600/50">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span>Report Scammer</span>
+                </a>
+                <a href="https://t.me/TheScammerListBot" target="_blank" class="hidden sm:flex items-center space-x-1.5 text-sky-400 hover:text-sky-300 bg-sky-950/60 border border-sky-800/80 px-3 py-2 rounded-xl text-sm font-medium transition-colors">
+                    <i class="fa-brands fa-telegram"></i>
+                    <span>Telegram Bot</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 bg-slate-950/60 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <p>© 2026 ScamGuard Community Blacklist. Keeping digital transactions safe.</p>
+            <div class="flex items-center space-x-4">
+                <a href="/admin" class="hover:text-slate-400"><i class="fa-solid fa-lock mr-1"></i> Admin Portal</a>
+                <span>•</span>
+                <a href="https://t.me/TheScammerListBot" target="_blank" class="hover:text-sky-400"><i class="fa-brands fa-telegram mr-1"></i> @TheScammerListBot</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
