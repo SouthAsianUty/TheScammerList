@@ -1,14 +1,16 @@
+import os
 import sqlite3
 import json
 from datetime import datetime
 from typing import Optional, List, Dict, Any
 
-DB_NAME = "scammers.db"
+DB_NAME = os.getenv("DB_PATH", "scammers.db")
 
 
 def get_connection(db_path: str = DB_NAME) -> sqlite3.Connection:
-    conn = sqlite3.connect(db_path)
+    conn = sqlite3.connect(db_path, timeout=15.0)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL;")
     return conn
 
 
@@ -139,6 +141,69 @@ def remove_scammer(identifier: str, db_path: str = DB_NAME) -> bool:
         deleted = cursor.rowcount > 0
         conn.commit()
         return deleted
+
+
+def get_scammer_by_id(scammer_id: int, db_path: str = DB_NAME) -> Optional[Dict[str, Any]]:
+    with get_connection(db_path) as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM scammers WHERE id = ?", (scammer_id,))
+        row = cursor.fetchone()
+        if not row:
+            return None
+        res = dict(row)
+        res["proof_images"] = json.loads(res.get("proof_images") or "[]")
+        return res
+
+
+def update_scammer(
+    scammer_id: int,
+    identifier: str,
+    reason: str,
+    deal_type: str = "General",
+    payment_method: str = "Unknown",
+    payment_address: str = "",
+    amount: str = "0",
+    proof_video: str = "",
+    db_path: str = DB_NAME,
+) -> bool:
+    norm = normalize_identifier(identifier)
+    with get_connection(db_path) as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            UPDATE scammers
+            SET identifier = ?, deal_type = ?, payment_method = ?,
+                payment_address = ?, amount = ?, reason = ?, proof_video = ?
+            WHERE id = ?
+            """,
+            (
+                norm,
+                deal_type,
+                payment_method,
+                payment_address,
+                amount,
+                reason,
+                proof_video,
+                scammer_id,
+            ),
+        )
+        updated = cursor.rowcount > 0
+        conn.commit()
+        return updated
+
+
+def remove_scammer_by_id(scammer_id: int, db_path: str = DB_NAME) -> Optional[Dict[str, Any]]:
+    with get_connection(db_path) as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM scammers WHERE id = ?", (scammer_id,))
+        row = cursor.fetchone()
+        if not row:
+            return None
+        cursor.execute("DELETE FROM scammers WHERE id = ?", (scammer_id,))
+        conn.commit()
+        res = dict(row)
+        res["proof_images"] = json.loads(res.get("proof_images") or "[]")
+        return res
 
 
 def find_scammer(query: str, db_path: str = DB_NAME) -> Optional[Dict[str, Any]]:

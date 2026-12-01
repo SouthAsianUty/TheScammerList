@@ -125,6 +125,7 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
             "➕ `/add <username/id> <reason>` — Add directly to blacklist\n"
             "➖ `/remove <username/id>` — Remove from blacklist\n"
             "📥 `/pending` — Review pending scam reports\n"
+            f"🔐 **Web Admin Panel:** {WEB_URL}/admin\n"
         )
     await update.message.reply_text(
         guide_text,
@@ -183,6 +184,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
             "➕ `/add <username/id> <reason>` - Add directly to blacklist\n"
             "➖ `/remove <username/id>` - Remove from blacklist\n"
             "📥 `/pending` - View pending scam reports\n"
+            f"🔐 **Web Admin Panel:** {WEB_URL}/admin\n"
         )
     await update.message.reply_text(msg, reply_markup=menu_bar, parse_mode="Markdown")
 
