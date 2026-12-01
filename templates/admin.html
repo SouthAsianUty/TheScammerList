@@ -1,52 +1,96 @@
 {% extends "base.html" %}
 
+{% block title %}Admin Dashboard - TheScammerList{% endblock %}
+
 {% block content %}
-<div class="max-w-6xl mx-auto">
-    <div class="flex items-center justify-between mb-8 pb-4 border-b border-slate-800">
+<div class="max-w-6xl mx-auto space-y-8">
+    <!-- Top Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
         <div>
-            <h1 class="text-2xl font-bold text-white flex items-center space-x-2">
-                <i class="fa-solid fa-user-shield text-amber-500"></i>
-                <span>Admin Review Dashboard</span>
-            </h1>
-            <p class="text-slate-400 text-xs mt-1">Review pending community scam submissions and attached evidence proofs</p>
+            <div class="flex items-center space-x-2">
+                <h1 class="text-2xl font-bold text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-user-shield text-amber-500"></i>
+                    <span>Admin Control Panel</span>
+                </h1>
+                <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800 font-semibold">
+                    <i class="fa-solid fa-rotate mr-1"></i> Live Bot Sync
+                </span>
+            </div>
+            <p class="text-slate-400 text-xs mt-1">
+                Signed in as <span class="text-slate-200 font-semibold">{{ admin_user }}</span> • Every add, edit, approval, or deletion instantly reflects on the website and in @TheScammerListBot.
+            </p>
         </div>
-        <div class="text-xs px-3 py-1.5 rounded-xl bg-amber-950/80 border border-amber-800 text-amber-400 font-bold">
-            {{ pending_reports|length }} Pending Reports
+        <div class="flex items-center space-x-3">
+            <span class="text-xs px-3 py-1.5 rounded-xl bg-amber-950/80 border border-amber-800 text-amber-400 font-bold">
+                {{ pending_reports|length }} Pending
+            </span>
+            <span class="text-xs px-3 py-1.5 rounded-xl bg-red-950/80 border border-red-800 text-red-400 font-bold">
+                {{ scammers|length }} Blacklisted
+            </span>
+            <form method="POST" action="/admin/logout">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition-colors flex items-center space-x-1.5">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Logout</span>
+                </button>
+            </form>
         </div>
     </div>
 
-    {% if not pending_reports %}
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-12 text-center">
-        <i class="fa-solid fa-check-double text-4xl text-emerald-500 mb-3"></i>
-        <h3 class="text-lg font-semibold text-white">All Caught Up!</h3>
-        <p class="text-xs text-slate-400 mt-1">There are no pending scam reports awaiting approval right now.</p>
-        <a href="/" class="mt-4 inline-block text-xs text-slate-400 hover:text-white">View Public Blacklist →</a>
-    </div>
-    {% else %}
-    <div class="space-y-6">
-        {% for rep in pending_reports %}
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
-            <div class="flex flex-col lg:flex-row justify-between items-start gap-4 mb-4 pb-4 border-b border-slate-800">
-                <div>
-                    <div class="flex items-center space-x-2">
-                        <span class="text-xs font-mono font-bold bg-slate-800 px-2.5 py-0.5 rounded text-slate-300">#{{ rep.id }}</span>
-                        <h2 class="text-xl font-bold text-red-400">@{{ rep.target }}</h2>
-                        <span class="text-xs px-2 py-0.5 rounded-full bg-amber-950 text-amber-400 border border-amber-800 font-medium">
-                            {{ rep.payment_method }}
-                        </span>
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="space-y-2">
+                {% for category, message in messages %}
+                    <div class="px-4 py-3 rounded-xl text-xs font-medium border flex items-center space-x-2
+                        {% if category == 'error' %} bg-red-950/80 border-red-800 text-red-300
+                        {% elif category == 'success' %} bg-emerald-950/80 border-emerald-800 text-emerald-300
+                        {% else %} bg-slate-800 border-slate-700 text-slate-300 {% endif %}">
+                        <i class="fa-solid {% if category == 'error' %}fa-circle-exclamation{% elif category == 'success' %}fa-circle-check{% else %}fa-circle-info{% endif %}"></i>
+                        <span>{{ message }}</span>
                     </div>
-                    <div class="text-xs text-slate-400 mt-1">
-                        Reported by: <span class="text-slate-200">{{ rep.reported_by_name }}</span> {% if rep.reporter_contact %}({{ rep.reporter_contact }}){% endif %} • {{ rep.created_at }}
-                    </div>
-                </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
 
-                <!-- Action Buttons: Approve / Reject -->
-                <div class="flex items-center space-x-3 w-full lg:w-auto">
+    <!-- SECTION 1: Pending Reports -->
+    <section>
+        <h2 class="text-lg font-bold text-white mb-4 flex items-center space-x-2">
+            <i class="fa-solid fa-inbox text-amber-400"></i>
+            <span>Pending Community Reports ({{ pending_reports|length }})</span>
+        </h2>
+
+        {% if not pending_reports %}
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center">
+            <i class="fa-solid fa-check-double text-3xl text-emerald-500 mb-2"></i>
+            <h3 class="text-base font-semibold text-white">All Caught Up!</h3>
+            <p class="text-xs text-slate-400 mt-1">There are no pending scam reports awaiting approval right now.</p>
+        </div>
+        {% else %}
+        <div class="space-y-4">
+            {% for rep in pending_reports %}
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <div class="flex flex-col lg:flex-row justify-between items-start gap-4 mb-4 pb-4 border-b border-slate-800">
+                    <div>
+                        <div class="flex items-center flex-wrap gap-2">
+                            <span class="text-xs font-mono font-bold bg-slate-800 px-2.5 py-0.5 rounded text-slate-300">#{{ rep.id }}</span>
+                            <h3 class="text-lg font-bold text-red-400">@{{ rep.target }}</h3>
+                            <span class="text-xs px-2 py-0.5 rounded-full bg-amber-950 text-amber-400 border border-amber-800 font-medium">
+                                {{ rep.payment_method }}
+                            </span>
+                        </div>
+                        <div class="text-xs text-slate-400 mt-1">
+                            Reported by: <span class="text-slate-200">{{ rep.reported_by_name }}</span> {% if rep.reporter_contact %}({{ rep.reporter_contact }}){% endif %} • {{ rep.created_at }}
+                        </div>
+                    </div>
+
                     <form method="POST" action="/admin/action" class="flex items-center space-x-2 w-full lg:w-auto">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                         <input type="hidden" name="report_id" value="{{ rep.id }}">
                         <button type="submit" name="action" value="approve" class="flex-1 lg:flex-none px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center space-x-1.5">
                             <i class="fa-solid fa-check"></i>
-                            <span>Approve & Blacklist</span>
+                            <span>Approve & Sync to Bot</span>
                         </button>
                         <button type="submit" name="action" value="reject" class="flex-1 lg:flex-none px-4 py-2 bg-slate-800 hover:bg-red-950 hover:text-red-400 border border-slate-700 text-slate-300 rounded-xl text-xs font-bold transition-colors flex items-center justify-center space-x-1.5">
                             <i class="fa-solid fa-xmark"></i>
@@ -54,57 +98,269 @@
                         </button>
                     </form>
                 </div>
-            </div>
 
-            <!-- Report Details Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-950/60 p-3 rounded-xl border border-slate-800 text-xs mb-4">
-                <div>
-                    <span class="text-slate-500 block">Deal / Item:</span>
-                    <span class="font-medium text-slate-200">{{ rep.deal_type }}</span>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-950/60 p-3 rounded-xl border border-slate-800 text-xs mb-3">
+                    <div>
+                        <span class="text-slate-500 block">Deal / Item:</span>
+                        <span class="font-medium text-slate-200">{{ rep.deal_type }}</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 block">Amount Lost:</span>
+                        <span class="font-bold text-red-400">{{ rep.amount }}</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 block">Scammer Payment Detail:</span>
+                        <span class="font-mono text-slate-300 break-all">{{ rep.payment_address or 'Not provided' }}</span>
+                    </div>
                 </div>
-                <div>
-                    <span class="text-slate-500 block">Amount Lost:</span>
-                    <span class="font-bold text-red-400">{{ rep.amount }}</span>
-                </div>
-                <div>
-                    <span class="text-slate-500 block">Scammer Payment Detail:</span>
-                    <span class="font-mono text-slate-300 break-all">{{ rep.payment_address or 'Not provided' }}</span>
-                </div>
-            </div>
 
-            <!-- Story -->
-            <div class="mb-4">
-                <span class="text-xs font-semibold text-slate-400 block mb-1">Incident Description:</span>
-                <p class="text-xs text-slate-300 bg-slate-950/40 p-3 rounded-xl border border-slate-800/80 leading-relaxed">
+                <p class="text-xs text-slate-300 bg-slate-950/40 p-3 rounded-xl border border-slate-800/80 leading-relaxed mb-3">
                     {{ rep.reason }}
                 </p>
-            </div>
 
-            <!-- Proof Images Gallery -->
-            {% if rep.proof_images and rep.proof_images|length > 0 %}
-            <div>
-                <span class="text-xs font-semibold text-slate-400 block mb-2">Uploaded Proof Evidence ({{ rep.proof_images|length }} images):</span>
-                <div class="flex flex-wrap gap-3">
+                {% if rep.proof_images and rep.proof_images|length > 0 %}
+                <div class="flex flex-wrap gap-2 mb-2">
                     {% for img in rep.proof_images %}
-                    <a href="/static/uploads/{{ img }}" target="_blank" class="block border border-slate-800 hover:border-slate-600 rounded-xl overflow-hidden bg-slate-950 w-28 h-28 p-1 group">
-                        <img src="/static/uploads/{{ img }}" alt="Proof" class="w-full h-full object-cover rounded-lg group-hover:scale-105 transition-transform">
+                    <a href="/static/uploads/{{ img }}" target="_blank" class="block border border-slate-800 hover:border-slate-600 rounded-xl overflow-hidden bg-slate-950 w-24 h-24 p-1">
+                        <img src="/static/uploads/{{ img }}" alt="Proof" class="w-full h-full object-cover rounded-lg">
                     </a>
                     {% endfor %}
                 </div>
-            </div>
-            {% endif %}
+                {% endif %}
 
-            {% if rep.proof_video %}
-            <div class="mt-3">
-                <span class="text-xs text-slate-400">Video Proof:</span>
-                <a href="{{ rep.proof_video }}" target="_blank" class="text-xs text-sky-400 hover:underline ml-1">
-                    <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> Open Video Link
+                {% if rep.proof_video %}
+                <a href="{{ rep.proof_video }}" target="_blank" class="text-xs text-sky-400 hover:underline inline-flex items-center space-x-1">
+                    <i class="fa-solid fa-video"></i>
+                    <span>Open Video Proof</span>
                 </a>
+                {% endif %}
             </div>
-            {% endif %}
+            {% endfor %}
         </div>
-        {% endfor %}
-    </div>
-    {% endif %}
+        {% endif %}
+    </section>
+
+    <!-- SECTION 2: Add Scammer Directly -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+        <h2 class="text-lg font-bold text-white mb-1 flex items-center space-x-2">
+            <i class="fa-solid fa-plus-circle text-red-500"></i>
+            <span>Add Scammer Directly (Instant Web + Bot Sync)</span>
+        </h2>
+        <p class="text-xs text-slate-400 mb-5">Entries added here go live immediately on the public blacklist and Telegram bot.</p>
+
+        <form method="POST" action="/admin/scammer/add" enctype="multipart/form-data" class="space-y-4">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Scammer Username / ID *</label>
+                    <input type="text" name="identifier" required placeholder="@username or numeric ID" class="w-full px-3.5 py-2 bg-slate-950 border border-slate-700/80 rounded-xl text-white text-xs focus:outline-none focus:ring-2 focus:ring-red-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Deal / Item</label>
+                    <input type="text" name="deal_type" placeholder="e.g. USDT, Channel, Account" class="w-full px-3.5 py-2 bg-slate-950 border border-slate-700/80 rounded-xl text-white text-xs focus:outline-none focus:ring-2 focus:ring-red-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Amount Lost</label>
+                    <input type="text" name="amount" placeholder="e.g. $200, ₹10,000" class="w-full px-3.5 py-2 bg-slate-950 border border-slate-700/80 rounded-xl text-white text-xs focus:outline-none focus:ring-2 focus:ring-red-500">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Payment Method</label>
+                    <select name="payment_method" class="w-full px-3.5 py-2 bg-slate-950 border border-slate-700/80 rounded-xl text-white text-xs focus:outline-none focus:ring-2 focus:ring-red-500">
+                        <option value="Binance">Binance</option>
+                        <option value="Crypto">Crypto</option>
+                        <option value="UPI">UPI</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                        <option value="PayPal">PayPal</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Payment Address / ID</label>
+                    <input type="text" name="payment_address" placeholder="Wallet / UPI / Binance ID / Bank" class="w-full px-3.5 py-2 bg-slate-950 border border-slate-700/80 rounded-xl text-white text-xs focus:outline-none focus:ring-2 focus:ring-red-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Video Proof URL (Optional)</label>
+                    <input type="url" name="proof_video" placeholder="https://..." class="w-full px-3.5 py-2 bg-slate-950 border border-slate-700/80 rounded-xl text-white text-xs focus:outline-none focus:ring-2 focus:ring-red-500">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Reason / Details *</label>
+                <textarea name="reason" rows="2" required placeholder="Describe the scam clearly..." class="w-full px-3.5 py-2 bg-slate-950 border border-slate-700/80 rounded-xl text-white text-xs focus:outline-none focus:ring-2 focus:ring-red-500"></textarea>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Proof Screenshots (Optional)</label>
+                    <input type="file" name="proof_images" multiple accept="image/*" class="text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-white hover:file:bg-slate-700 cursor-pointer">
+                </div>
+                <button type="submit" class="px-5 py-2.5 bg-red-600 hover:bg-red-500 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center space-x-1.5">
+                    <i class="fa-solid fa-ban"></i>
+                    <span>Add to Blacklist & Bot</span>
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <!-- SECTION 3: Manage Active Blacklist -->
+    <section>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <h2 class="text-lg font-bold text-white flex items-center space-x-2">
+                <i class="fa-solid fa-database text-red-400"></i>
+                <span>Manage Active Blacklist ({{ scammers|length }})</span>
+            </h2>
+            <input
+                type="text"
+                id="blacklistSearch"
+                oninput="filterBlacklist()"
+                placeholder="Filter by username, wallet, or reason..."
+                class="px-3.5 py-2 bg-slate-900 border border-slate-700/80 rounded-xl text-white text-xs placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500 sm:w-72"
+            >
+        </div>
+
+        {% if not scammers %}
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-400">
+            No scammers in the blacklist yet.
+        </div>
+        {% else %}
+        <div class="space-y-3" id="blacklistContainer">
+            {% for s in scammers %}
+            <div class="blacklist-item bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4" data-search="{{ (s.identifier ~ ' ' ~ (s.payment_address or '') ~ ' ' ~ s.reason ~ ' ' ~ (s.deal_type or ''))|lower }}">
+                <div class="space-y-1 flex-1 min-w-0">
+                    <div class="flex items-center flex-wrap gap-2">
+                        <span class="font-bold text-red-400 text-sm">@{{ s.identifier }}</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">{{ s.payment_method }}</span>
+                        <span class="text-xs font-semibold text-amber-400">{{ s.amount }}</span>
+                        <span class="text-[11px] text-slate-500">{{ s.deal_type }}</span>
+                        <span class="text-[11px] text-slate-600">• {{ s.created_at[:10] }}</span>
+                    </div>
+                    {% if s.payment_address %}
+                    <div class="text-[11px] font-mono text-slate-400 truncate">Payment: {{ s.payment_address }}</div>
+                    {% endif %}
+                    <p class="text-xs text-slate-300 line-clamp-2">{{ s.reason }}</p>
+                </div>
+
+                <div class="flex items-center space-x-2 shrink-0">
+                    <button
+                        type="button"
+                        onclick='openEditModal({{ s|tojson|safe }})'
+                        class="px-3.5 py-2 bg-slate-800 hover:bg-amber-950 hover:text-amber-300 border border-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition-colors flex items-center space-x-1"
+                    >
+                        <i class="fa-solid fa-pen"></i>
+                        <span>Edit</span>
+                    </button>
+                    <form method="POST" action="/admin/scammer/delete" onsubmit="return confirm('Remove @{{ s.identifier }} from BOTH the website and Telegram bot?');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="scammer_id" value="{{ s.id }}">
+                        <button type="submit" class="px-3.5 py-2 bg-red-950/70 hover:bg-red-600 border border-red-800 text-red-300 hover:text-white rounded-xl text-xs font-semibold transition-colors flex items-center space-x-1">
+                            <i class="fa-solid fa-trash"></i>
+                            <span>Delete</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </section>
 </div>
+
+<!-- Edit Scammer Modal -->
+<div id="editModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl">
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+            <h3 class="text-base font-bold text-white flex items-center space-x-2">
+                <i class="fa-solid fa-pen-to-square text-amber-400"></i>
+                <span>Edit Scammer Record (Syncs to Bot)</span>
+            </h3>
+            <button onclick="closeEditModal()" class="text-slate-400 hover:text-white">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <form method="POST" action="/admin/scammer/edit" class="space-y-3">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="scammer_id" id="edit_id">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Identifier *</label>
+                    <input type="text" name="identifier" id="edit_identifier" required class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Deal Item</label>
+                    <input type="text" name="deal_type" id="edit_deal_type" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-xs">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Payment Method</label>
+                    <select name="payment_method" id="edit_payment_method" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-xs">
+                        <option value="Binance">Binance</option>
+                        <option value="Crypto">Crypto</option>
+                        <option value="UPI">UPI</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                        <option value="PayPal">PayPal</option>
+                        <option value="Other">Other</option>
+                        <option value="Unknown">Unknown</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Amount Lost</label>
+                    <input type="text" name="amount" id="edit_amount" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-xs">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Payment Address / ID</label>
+                <input type="text" name="payment_address" id="edit_payment_address" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-xs">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Video Proof URL</label>
+                <input type="url" name="proof_video" id="edit_proof_video" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-xs">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Reason / Description *</label>
+                <textarea name="reason" id="edit_reason" rows="3" required class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-xs"></textarea>
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-2">
+                <button type="button" onclick="closeEditModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold">Save & Sync to Bot</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openEditModal(scammer) {
+    document.getElementById('edit_id').value = scammer.id;
+    document.getElementById('edit_identifier').value = scammer.identifier || '';
+    document.getElementById('edit_deal_type').value = scammer.deal_type || '';
+    document.getElementById('edit_payment_method').value = scammer.payment_method || 'Other';
+    document.getElementById('edit_amount').value = scammer.amount || '';
+    document.getElementById('edit_payment_address').value = scammer.payment_address || '';
+    document.getElementById('edit_proof_video').value = scammer.proof_video || '';
+    document.getElementById('edit_reason').value = scammer.reason || '';
+    document.getElementById('editModal').classList.remove('hidden');
+}
+
+function closeEditModal() {
+    document.getElementById('editModal').classList.add('hidden');
+}
+
+function filterBlacklist() {
+    const q = document.getElementById('blacklistSearch').value.trim().toLowerCase();
+    document.querySelectorAll('.blacklist-item').forEach(el => {
+        const hay = el.getAttribute('data-search') || '';
+        el.style.display = hay.includes(q) ? '' : 'none';
+    });
+}
+</script>
 {% endblock %}

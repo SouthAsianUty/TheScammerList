@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Login - TheScammerList{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto py-12">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl">
+        <div class="text-center mb-6">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-950/80 border border-amber-800 flex items-center justify-center text-amber-400 text-2xl mb-3">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-white">Admin Portal Login</h1>
+            <p class="text-xs text-slate-400 mt-1">Authorized administrators only. All changes sync live with @TheScammerListBot.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="mb-5 space-y-2">
+                    {% for category, message in messages %}
+                        <div class="px-4 py-3 rounded-xl text-xs font-medium border
+                            {% if category == 'error' %} bg-red-950/80 border-red-800 text-red-300
+                            {% elif category == 'success' %} bg-emerald-950/80 border-emerald-800 text-emerald-300
+                            {% else %} bg-slate-800 border-slate-700 text-slate-300 {% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% if not password_configured %}
+            <div class="bg-amber-950/70 border border-amber-800 rounded-xl p-4 text-xs text-amber-200 space-y-2">
+                <div class="font-bold text-amber-400 flex items-center space-x-1.5">
+                    <i class="fa-solid fa-lock"></i>
+                    <span>Admin Login Locked (Setup Required)</span>
+                </div>
+                <p>For your security, web admin login is disabled until you set <code class="bg-slate-950 px-1.5 py-0.5 rounded text-amber-300">ADMIN_PASSWORD</code> in Railway Variables.</p>
+                <p class="text-slate-400">You can also set <code class="bg-slate-950 px-1.5 py-0.5 rounded text-slate-300">ADMIN_USERNAME</code> (defaults to <code class="text-slate-200">admin</code>).</p>
+            </div>
+        {% else %}
+            <form method="POST" action="/admin/login" class="space-y-4">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Username</label>
+                    <input
+                        type="text"
+                        name="username"
+                        required
+                        autocomplete="username"
+                        placeholder="Enter admin username"
+                        class="w-full px-4 py-2.5 bg-slate-950 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
+                    >
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Password</label>
+                    <input
+                        type="password"
+                        name="password"
+                        required
+                        autocomplete="current-password"
+                        placeholder="Enter admin password"
+                        class="w-full px-4 py-2.5 bg-slate-950 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
+                    >
+                </div>
+                <button
+                    type="submit"
+                    class="w-full py-3 bg-gradient-to-r from-amber-600 to-red-600 hover:from-amber-500 hover:to-red-500 text-white font-bold rounded-xl shadow-lg shadow-amber-900/30 transition-all text-sm flex items-center justify-center space-x-2"
+                >
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Sign In Securely</span>
+                </button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
